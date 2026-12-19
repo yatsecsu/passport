@@ -392,7 +392,9 @@ function thumb(e,withTag){
  return t;
 }
 function renderPassport(){
- const root=$('p-passport');root.replaceChildren();
+ const root=$('p-passport');
+ const live=stageCache&&stageCache.isConnected;
+ if(!live)root.replaceChildren();
  const grid=el('div',null,'watchgrid'),main=el('div',null,'primary'),side=el('aside',null,'upnext');
  const total=watchable.length,done=watchable.filter(isW).length;
  const pr=el('section',null,'progress');pr.append(el('strong',T(`Obejrzane ${done} z ${total}`,`Watched ${done} of ${total}`)));
@@ -400,12 +402,13 @@ function renderPassport(){
  const nx=nextWatchIndex();
  if(nx>=0)pr.append(btn(T('Następny film →','Next film →'),()=>openEntry(nx),'pill light'));else if(total&&done===total)pr.append(el('span',T('Wszystko obejrzane — wróć po więcej!','All watched — come back for more!')));
  main.append(pr);
- if(stageCache){
+ if(live){
   const book=stageCache.querySelector('.book');
   if(!(book.dataset.page==String(page)&&!book.querySelector('.turn'))){fillBook(book)}
   stageCache.querySelector('.nav.prev').disabled=page<0;stageCache.querySelector('.nav.next').disabled=page>=D.entries.length-1;
-  main.append(stageCache);
+  main.append(stageMark);
  }else{
+ stageCache=null;
  const stage=el('div',null,'stage'),cv=el('canvas');cv.id='dust';stage.append(cv);
  const tilt=el('div',null,'tilt'),book=el('div',null,'book');book.id='bookstage';
  fillBook(book);
@@ -442,9 +445,26 @@ function renderPassport(){
  }
  main.append(title);
  side.append(el('h3',T('Kolejne w paszporcie','Up next in the passport')));
- D.entries.forEach((e,i)=>{const r=btn('',()=>openEntry(i),'row'+(i===page?' current':''));r.append(thumb(e,true));const t=el('div');t.append(el('b',displayName(e.place)),el('small',displayName(e.country)+' · '+e.attraction),el('small',isW(e)?T('✓ Obejrzane','✓ Watched'):T('Do obejrzenia','To watch')));r.append(t);side.append(r)});
+ D.entries.forEach((e,i)=>{
+  let r=rowCache.get(e.id);
+  if(!r){r=btn('',()=>openEntry(i),'row');r.append(thumb(e,true));const t=el('div');t.append(el('b',displayName(e.place)),el('small',displayName(e.country)+' · '+e.attraction),el('small'));r.append(t);rowCache.set(e.id,r)}
+  r.classList.toggle('current',i===page);
+  const seen=r.querySelector('.seen');if(seen)seen.classList.toggle('on',isW(e));
+  r.querySelector('div > small:last-child').textContent=isW(e)?T('✓ Obejrzane','✓ Watched'):T('Do obejrzenia','To watch');
+  side.append(r);
+ });
+ if(live){
+  const om=stageCache.parentNode,os=om.nextElementSibling;
+  while(om.firstChild!==stageCache)om.firstChild.remove();
+  while(stageCache.nextSibling)stageCache.nextSibling.remove();
+  const nodes=[...main.childNodes],idx=nodes.indexOf(stageMark);
+  nodes.forEach((n,k)=>{if(n===stageMark)return;if(k<idx)om.insertBefore(n,stageCache);else om.append(n)});
+  os.replaceChildren(...side.childNodes);
+  return;
+ }
  grid.append(main,side);root.append(grid);
 }
+const rowCache=new Map(),stageMark=document.createComment('');
 let stageCache=null;
 const spreadCache=new Map();
 function cachedSpread(e,cls){let n=spreadCache.get(e.id);if(!n){n=img(e.spread,displayName(e.place),cls);spreadCache.set(e.id,n)}return n}

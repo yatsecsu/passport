@@ -386,7 +386,7 @@ function go(n){
 }
 function sync(){history.replaceState(null,'','#'+(page>=0?D.entries[page].id:''))}
 function thumb(e,withTag){
- const t=el('div',null,'thumb');t.append(img(e.spread,displayName(e.place)));
+ const t=el('div',null,'thumb');const ti=img(e.spread,displayName(e.place));t.append(ti);
  const sn=el('span',null,'seen'+(isW(e)?' on':''));t.append(sn);
  if(withTag){if(!isW(e)&&e.url&&D.entries[0]===e)t.append(el('span',T('NOWE','NEW'),'tag new'))}
  return t;
@@ -400,10 +400,15 @@ function renderPassport(){
  const nx=nextWatchIndex();
  if(nx>=0)pr.append(btn(T('Następny film →','Next film →'),()=>openEntry(nx),'pill light'));else if(total&&done===total)pr.append(el('span',T('Wszystko obejrzane — wróć po więcej!','All watched — come back for more!')));
  main.append(pr);
+ if(stageCache){
+  const book=stageCache.querySelector('.book');
+  if(!(book.dataset.page==String(page)&&!book.querySelector('.turn'))){fillBook(book)}
+  stageCache.querySelector('.nav.prev').disabled=page<0;stageCache.querySelector('.nav.next').disabled=page>=D.entries.length-1;
+  main.append(stageCache);
+ }else{
  const stage=el('div',null,'stage'),cv=el('canvas');cv.id='dust';stage.append(cv);
- const tilt=el('div',null,'tilt'),book=el('div',null,'book'+(page<0?' cover-book':''));book.id='bookstage';
- if(page<0){book.append(img(D.cover,T('Okładka paszportu','Passport cover'),'cover'));if(D.entries.length){book.style.cursor='pointer';book.onclick=()=>go(0)}}
- else{const e=D.entries[page];book.append(img(e.spread,displayName(e.place),'spread'));const sh=el('div',null,'sheen');sh.style.webkitMaskImage=sh.style.maskImage=`url(${e.spread})`;book.append(sh)}
+ const tilt=el('div',null,'tilt'),book=el('div',null,'book');book.id='bookstage';
+ fillBook(book);
  tilt.append(book);stage.append(tilt);
  if(!reduce&&matchMedia('(hover:hover)').matches){
   stage.addEventListener('pointermove',ev=>{const r=stage.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;tilt.style.setProperty('--ry',(x*9).toFixed(2)+'deg');tilt.style.setProperty('--rx',(-y*7).toFixed(2)+'deg')});
@@ -413,7 +418,9 @@ function renderPassport(){
  prev.disabled=page<0;next.disabled=page>=D.entries.length-1;stage.append(prev,next);
  let st=null;stage.addEventListener('touchstart',e=>{st=[e.changedTouches[0].clientX,e.changedTouches[0].clientY]},{passive:true});
  stage.addEventListener('touchend',e=>{if(!st)return;const x=e.changedTouches[0].clientX-st[0],y=e.changedTouches[0].clientY-st[1];if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.5)go(page+(x<0?1:-1));st=null},{passive:true});
- main.append(stage);
+ main.append(stage);stageCache=stage;startDust(cv);
+ D.entries.forEach(e=>{const n=cachedSpread(e,'spread');if(n.decode)n.decode().catch(()=>{})});
+ }
  const under=el('div',null,'under'),dots=el('div',null,'dots');
  D.entries.forEach((e,i)=>{const d=btn('',()=>go(i),'dot'+(i===page?' active':''),displayName(e.place));dots.append(d)});
  under.append(el('span',page<0?T('Okładka','Cover'):`${page+1} / ${D.entries.length}`),dots);main.append(under);
@@ -437,7 +444,14 @@ function renderPassport(){
  side.append(el('h3',T('Kolejne w paszporcie','Up next in the passport')));
  D.entries.forEach((e,i)=>{const r=btn('',()=>openEntry(i),'row'+(i===page?' current':''));r.append(thumb(e,true));const t=el('div');t.append(el('b',displayName(e.place)),el('small',displayName(e.country)+' · '+e.attraction),el('small',isW(e)?T('✓ Obejrzane','✓ Watched'):T('Do obejrzenia','To watch')));r.append(t);side.append(r)});
  grid.append(main,side);root.append(grid);
- startDust(cv);
+}
+let stageCache=null;
+const spreadCache=new Map();
+function cachedSpread(e,cls){let n=spreadCache.get(e.id);if(!n){n=img(e.spread,displayName(e.place),cls);spreadCache.set(e.id,n)}return n}
+function fillBook(book){
+ book.dataset.page=String(page);book.classList.toggle('cover-book',page<0);book.onclick=null;book.style.cursor='';
+ if(page<0){book.replaceChildren(img(D.cover,T('Okładka paszportu','Passport cover'),'cover'));if(D.entries.length){book.style.cursor='pointer';book.onclick=()=>go(0)}}
+ else{const e=D.entries[page];const sh=el('div',null,'sheen');sh.style.webkitMaskImage=sh.style.maskImage=`url(${e.spread})`;book.replaceChildren(cachedSpread(e,'spread'),sh)}
 }
 let dustRaf=0;
 function startDust(c){

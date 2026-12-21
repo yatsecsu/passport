@@ -441,18 +441,19 @@ function confetti(){
  const ps=Array.from({length:150},()=>({x:innerWidth/2+(Math.random()-.5)*140,y:innerHeight*.42,vx:(Math.random()-.5)*15,vy:-Math.random()*15-4,r:Math.random()*6+3,a:Math.random()*6,va:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0]}));
  let t=0;(function f(){x.clearRect(0,0,c.width,c.height);t++;for(const p of ps){p.vy+=.34;p.vx*=.992;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-t/170);x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()}if(t<170)requestAnimationFrame(f);else c.hidden=true})();
 }
-function medalDialog(m,fresh){
+function medalDialog(m,fresh,rest=[]){
  const d=$('dlg'),on=isEarned(m),v=value(m);
  d.replaceChildren();
  const box=el('div',null,'dlg'+(fresh?' new':''));
  box.append(btn('×',()=>d.close(),'x',T('Zamknij','Close')));
- if(fresh)box.append(el('div',T('Nowa nagroda!','New award!'),'kick'));
+ if(fresh)box.append(el('div',rest.length?T(`Nowa nagroda! (jeszcze ${rest.length})`,`New award! (${rest.length} more)`):T('Nowa nagroda!','New award!'),'kick'));
  const wrap=html(`<div>${medalSVG(m,on)}</div>`);
  if(!on)wrap.firstChild.style.filter='grayscale(1) brightness(.5)';
  box.append(wrap,el('h2',m.name[pl?0:1]),el('p',desc(m)));
  if(!on)box.append(el('p',T(`Masz ${v} z ${m.n} — jeszcze ${m.n-v}.`,`You have ${v} of ${m.n} — ${m.n-v} to go.`)));
  const nxt=nextWatchIndex();
- if(fresh||!on){const b=btn(nxt>=0?T('Następny film →','Next film →'):T('Super!','Great!'),()=>{d.close();if(nxt>=0)openEntry(nxt)},'pill light big');box.append(b)}
+ if(rest.length){box.append(btn(T('Kolejna nagroda →','Next award →'),()=>medalDialog(rest[0],true,rest.slice(1)),'pill light big'))}
+ else if(fresh||!on){const b=btn(nxt>=0?T('Następny film →','Next film →'):T('Super!','Great!'),()=>{d.close();if(nxt>=0)openEntry(nxt)},'pill light big');box.append(b)}
  d.append(box);if(!d.open)d.showModal();
  if(fresh)confetti();
 }
@@ -570,7 +571,7 @@ function setWatched(id,on){
  const fresh=on?checkMedals():(checkMedals(),[]);
  renderAll();
  if(on&&tab==='passport'){const b=document.querySelector('.tilt');if(b&&!reduce){const s=el('div',T('OBEJRZANE','WATCHED'),'ink');b.append(s);setTimeout(()=>s.remove(),1600)}}
- if(fresh.length)setTimeout(()=>medalDialog(fresh[fresh.length-1],true),reduce?0:900);
+ if(fresh.length)setTimeout(()=>medalDialog(fresh[0],true,fresh.slice(1)),reduce?0:900);
 }
 function nextWatchIndex(){
  const start=page<0?0:page+1;

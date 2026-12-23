@@ -22,17 +22,31 @@
 .watched-toggle[aria-checked=true] .watched-box{background:var(--teal);border-color:var(--teal);color:var(--bg)}
 .title .country-set{display:inline-block;margin-top:8px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--tool-bg,#ffffff0f);color:var(--muted);font-size:13px;font-weight:700}
 .title .country-set.complete{border-color:transparent;background:linear-gradient(135deg,#ffe08a,var(--gold) 45%,var(--gold2));color:#2b1048}
-.country-collection{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:26px}
-.country-card{position:relative;display:grid;grid-template-columns:42px 1fr;grid-template-rows:1fr 5px;gap:12px;align-items:center;min-height:82px;padding:13px 14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#ffffff0c,transparent 65%),var(--card);box-shadow:0 8px 22px #0002;overflow:hidden}
-.country-card.complete{border-color:#ffc94a88;background:linear-gradient(135deg,#ffc94a24,#ff8a3d12 55%,var(--card))}
-.country-card-icon{display:grid;place-items:center;grid-row:1/3;width:40px;height:40px;border:1px solid #ffc94a66;border-radius:50%;background:linear-gradient(145deg,#ffc94a22,#ff8a3d12);color:var(--gold)}
-.country-card-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.country-card.complete .country-card-icon{background:linear-gradient(145deg,#ffe08a,var(--gold2));color:#2b1048;box-shadow:0 3px 12px #ffc94a33}
+.country-collection{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:26px}
+.country-card{position:relative;isolation:isolate;display:grid;grid-template-columns:58px minmax(0,1fr) 88px;grid-template-rows:1fr 5px;gap:12px;align-items:center;min-height:126px;padding:15px 16px;border:1px solid #ffffff70;border-radius:18px;background:linear-gradient(125deg,var(--country-a),var(--country-b) 55%,var(--country-c));box-shadow:0 14px 30px #2516344d,inset 0 1px #ffffff3d;overflow:hidden;transition:transform .22s,box-shadow .22s}
+.country-card:nth-child(6n+1){--country-a:#125c63;--country-b:#147c86;--country-c:#c87446}
+.country-card:nth-child(6n+2){--country-a:#255b7c;--country-b:#347e91;--country-c:#bd704d}
+.country-card:nth-child(6n+3){--country-a:#205e49;--country-b:#50835a;--country-c:#bc793c}
+.country-card:nth-child(6n+4){--country-a:#55466e;--country-b:#796185;--country-c:#c97755}
+.country-card:nth-child(6n+5){--country-a:#1c6973;--country-b:#25857e;--country-c:#b98c43}
+.country-card:nth-child(6n){--country-a:#66533d;--country-b:#81734b;--country-c:#c1764b}
+.country-card::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(circle at 87% 22%,#fff8,transparent 19%),repeating-radial-gradient(ellipse at 88% 45%,transparent 0 9px,#ffffff20 10px 11px,transparent 12px 21px),linear-gradient(135deg,#ffffff18,transparent 52%);opacity:.7;pointer-events:none}
+.country-card::after{content:"";position:absolute;z-index:0;left:23%;top:32%;width:36%;height:26px;border-top:2px dashed #ffffffa6;border-radius:50%;transform:rotate(-15deg);opacity:.55;pointer-events:none}
+.country-card:hover{transform:translateY(-3px);box-shadow:0 20px 38px #25163466,inset 0 1px #ffffff55}
+.country-card-art{position:relative;z-index:1;grid-column:3;grid-row:1/3;width:88px;height:88px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;filter:drop-shadow(0 4px 7px #0007);transition:transform .35s,filter .35s}
+.country-card:hover .country-card-art{transform:scale(1.04);filter:drop-shadow(0 6px 9px #0008)}
+.country-card.complete{border-color:#ffe08a;box-shadow:0 14px 30px #2516344d,inset 0 0 0 1px #ffe08a66,0 0 22px #ffc94a44}
+.country-card.complete::before{background:radial-gradient(circle at 87% 22%,#fff8,transparent 19%),radial-gradient(circle at 88% 50%,#ffc94a55,transparent 38%),repeating-radial-gradient(ellipse at 88% 45%,transparent 0 9px,#ffffff20 10px 11px,transparent 12px 21px)}
+.country-card-icon,.country-card-details,.country-card-progress{position:relative;z-index:1}
+.country-card-icon{display:block;grid-row:1/3;width:58px;height:39px;border:1px solid #fff;border-radius:7px;background:#fff;box-shadow:0 4px 12px #0008;overflow:hidden}
+.country-card-icon svg{display:block;width:100%;height:100%}
+.country-card-icon img{display:block;width:100%;height:100%;object-fit:cover}
+.country-card.complete .country-card-icon{border-color:#fff1b8;box-shadow:0 0 18px #ffc94a77,0 4px 12px #0008}
 .country-card-details{display:flex;flex-direction:column;gap:2px;min-width:0}
-.country-card-details strong{overflow:hidden;color:var(--text);font-size:14px;text-overflow:ellipsis;white-space:nowrap}
-.country-card-details small{color:var(--muted);font-size:12px}
+.country-card-details strong{overflow:hidden;color:#fff6e2;font-size:15px;text-shadow:0 2px 6px #000;text-overflow:ellipsis;white-space:nowrap}
+.country-card-details small{color:#f5e8d0;font-size:12px;text-shadow:0 1px 5px #000}
 .country-card.complete .country-card-details small{color:var(--gold);font-weight:700}
-.country-card-progress{grid-column:2;height:5px;border-radius:8px;background:#ffffff1a;overflow:hidden}
+.country-card-progress{grid-column:2;height:5px;border-radius:8px;background:#ffffff45;overflow:hidden}
 .country-card-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .35s}
 .country-card.complete .country-card-progress span{background:linear-gradient(90deg,#ffe08a,var(--gold2))}
 .backup-panel{display:grid;gap:14px;margin-top:0;padding:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(120deg,#ffc94a12,#7a3fd10c 55%,#22c9c10c),var(--card)}
@@ -67,7 +81,7 @@
 @keyframes album-stamp-fresh{30%{scale:1.14;filter:drop-shadow(0 0 12px #ffc94a) drop-shadow(0 0 3px #fff3b0)}100%{scale:1}}
 @media(pointer:coarse){.icon-control{width:44px;height:44px}.watched-toggle{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.icon-control,.thumb-art{transition:none}.title .country-set.fresh,.progress.bump strong,.album-stamp.fresh{animation:none}}
-@media(prefers-reduced-motion:reduce){.country-card-progress span,.backup-action{transition:none}}
+@media(prefers-reduced-motion:reduce){.country-card,.country-card-art,.country-card-progress span,.backup-action{transition:none}}
 @media(max-width:600px){.backup-actions{grid-template-columns:1fr}.backup-panel{padding:14px}}
 @media screen{
  :root[data-theme=light]{

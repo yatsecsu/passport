@@ -1,7 +1,7 @@
 'use strict';
 const collectionStamp=(()=>{
- const soundKey='yatsecsu.passport.stamp-sound.v1',duration=1800;
- let soundEnabled=true,sound=null,tool=null,active=null;
+ const soundKey='yatsecsu.passport.stamp-sound.v1',duration=1800,impactAt=duration*.4,audioLeadIn=500;
+ let soundEnabled=true,sound=null,tool=null,active=null,soundTimer=null;
  try{soundEnabled=localStorage.getItem(soundKey)!=='off'}
  catch(error){console.warn('Could not read the stamp sound preference.',error)}
  function prepare(){
@@ -9,12 +9,16 @@ const collectionStamp=(()=>{
   if(!sound&&soundEnabled){sound=new Audio('../assets/collection-impact.mp3');sound.preload='auto';sound.volume=.6;sound.load()}
  }
  function stop(){
+  if(soundTimer!==null){clearTimeout(soundTimer);soundTimer=null}
   if(active){const finished=active;clearTimeout(finished.timer);finished.layer.remove();finished.mark?.classList.remove('fresh');active=null;finished.resolve()}
   if(sound){sound.pause();sound.currentTime=0}
  }
  function toggleSound(){
   soundEnabled=!soundEnabled;
-  if(!soundEnabled&&sound)sound.pause();
+  if(!soundEnabled){
+   if(soundTimer!==null){clearTimeout(soundTimer);soundTimer=null}
+   if(sound)sound.pause();
+  }
   try{localStorage.setItem(soundKey,soundEnabled?'on':'off')}
   catch(error){console.warn('Could not save the stamp sound preference.',error);throw error}
   return soundEnabled;
@@ -49,7 +53,10 @@ const collectionStamp=(()=>{
  function strike(book,reduced){
   stop();prepare();
   if(soundEnabled&&sound){
-   sound.play().catch(error=>{if(error.name!=='AbortError')console.warn('Could not play the stamp sound.',error)});
+   const play=()=>{soundTimer=null;if(!soundEnabled||!sound)return;sound.play().catch(error=>{if(error.name!=='AbortError')console.warn('Could not play the stamp sound.',error)})};
+   const desktopPointer=window.matchMedia?.('(hover: hover) and (pointer: fine)').matches??false;
+   const delay=!reduced&&desktopPointer?Math.max(0,impactAt-audioLeadIn):0;
+   if(delay)soundTimer=setTimeout(play,delay);else play();
   }
   if(reduced)return Promise.resolve();
   const mark=book.querySelector(':scope > .collection-mark'),layer=document.createElement('div');

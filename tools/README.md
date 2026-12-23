@@ -66,7 +66,7 @@ thumbnail and stamp effect unobstructed during hover and keyboard focus.
 or is stopped. Only then is a card removed from a filter it no longer matches;
 other cards and the current search are retained. Undo cancels that card's effect,
 and pending awards use the full medal dialog after stamping. Fresh medal dialogs
-clearly announce the award, then close automatically after 3.2 seconds; manually
+clearly announce the award, then close automatically after 1.8 seconds; manually
 opened medal details remain dismissible. Pending medal notifications retry while
 a stamp effect or another dialog is active instead of being discarded. Award
 threshold crossings are checked directly so stale saved "seen" IDs cannot hide
@@ -87,8 +87,15 @@ Closing the passport hides the page imprint together with the turning spread.
 Derived from the browser-local watched set; nothing else is stored:
 
 - Countries with at least two films show a `countrySetLine` chip under the
-  entry subtitle. Collection also presents every country's progress as a card
-  with an accessible progress bar; completed sets use gold styling.
+  entry subtitle. Collection presents each country's progress as a card with a
+  flag SVG and local stamp artwork; supplied country illustrations live in
+  `assets/images/country-art`, with the entry stamp as a fallback. Completed
+  sets use gold styling.
+  Film medals use 1, 5, 10, 20, 35, 50, 75 and 100-stamp milestones; country
+  medals use 1, 2, 3, 5, 10, 15, 20, 30, 50, 75 and 100-country milestones.
+  Each medal appears only when the channel has enough films or distinct countries
+  for it to be attainable. Country medals are aggregate travel milestones, not
+  per-country completion badges.
 - `coverSeal` adds a gold count seal to the passport and album covers once at
   least one stamp is collected, and a "complete" seal for the full collection.
 - The newest film (`page 0`) shows `.entry-new` above its title until watched.
@@ -101,3 +108,12 @@ Derived from the browser-local watched set; nothing else is stored:
 
 Collection's download/import controls sit below the medals and keep the
 existing browser-local backup format.
+
+Country-set cards resolve their art from the ISO code in each exported entry:
+`assets/images/country-art/<lowercase-code>.webp` and
+`assets/images/country-art/flags/<lowercase-code>.svg`. New exports include
+`country_code`; older exported data uses the existing name-to-code fallback.
+To add a country, add its translated names and ISO code to the engine's
+`COUNTRIES` table, then add the two assets. The cards discover countries from
+the exported entries, so no PL/EN UI map change is needed. Missing artwork
+falls back to the entry stamp; a missing flag falls back to a globe.

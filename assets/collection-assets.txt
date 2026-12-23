@@ -1,0 +1,16 @@
+Collection animation assets
+
+collection-tool.webp:
+Converted from the project's original assets/tool.png, used by the cinematic
+passport renderer. Original artwork retained; transparent WebP, quality 92.
+
+collection-impact.mp3:
+Preview of I.fekry, "Traditional Stamp":
+https://freesound.org/people/I.fekry/sounds/470710/
+CC0. The preview retains the original lead-in and impact used by the wooden
+stamp animation.
+
+The red postal cancellation is drawn in collection.js. It contains the
+language-specific viewing label, film place and entry ID, not a collection date.
+The imprint reflects locally stored, self-declared collection state.
+Motion plays only on a new collection action; revisits show the static imprint.

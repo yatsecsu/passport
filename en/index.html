@@ -63,7 +63,7 @@ main{max-width:1320px;margin:auto;padding:0 24px 36px}
 .bar{flex:1;height:8px;border-radius:8px;background:#ffffff1f;overflow:hidden;min-width:60px}
 .bar span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--teal),var(--gold),var(--pink));background-size:200% 100%;animation:flow 6s linear infinite;transition:width .6s cubic-bezier(.2,.8,.2,1)}
 @keyframes flow{to{background-position:-200% 0}}
-.stage{position:relative;border-radius:24px;overflow:hidden;isolation:isolate;padding:30px 54px 34px;background:radial-gradient(ellipse 70% 80% at 50% 45%,#5a2a82 0%,#2a1347 46%,#150a26 100%);box-shadow:0 24px 70px #000a,inset 0 0 0 1px #ffffff22;touch-action:pan-y}
+.stage{position:relative;border-radius:24px;overflow:hidden;isolation:isolate;padding:30px 54px 34px;background:radial-gradient(ellipse 70% 80% at 50% 45%,#5a2a82 0%,#2a1347 46%,#150a26 100%);box-shadow:0 24px 70px #000a,inset 0 0 0 1px #ffffff22;touch-action:pan-y pinch-zoom}
 .stage::before{content:"";position:absolute;inset:-30%;z-index:-1;background:conic-gradient(from 0deg,#ff8a3d22,#7a3fd133,#22c9c122,#ff5fa233,#ff8a3d22);animation:spin 40s linear infinite;filter:blur(30px)}
 @keyframes spin{to{transform:rotate(1turn)}}
 #dust{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
@@ -146,8 +146,9 @@ main{max-width:1320px;margin:auto;padding:0 24px 36px}
 .card .a{width:36px;height:36px;border-radius:50%;flex:none;object-fit:cover}
 .card:hover .thumb{box-shadow:0 0 0 2px var(--gold),0 14px 34px #000a}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
-.film-filters{display:flex;gap:8px;flex-wrap:wrap}
-.film-filters .chip{white-space:nowrap}
+.film-filters{display:flex;gap:8px;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.film-filters::-webkit-scrollbar{display:none}
+.film-filters .chip{flex:0 0 auto;white-space:nowrap}
 .toolbar .album-toggle{border:1px solid var(--line);background:transparent}
 .films-note{margin:-10px 0 20px}
 .chip{border:0;border-radius:10px;padding:0 14px;height:34px;background:#ffffff1c;font-weight:600;transition:.2s}
@@ -155,7 +156,7 @@ main{max-width:1320px;margin:auto;padding:0 24px 36px}
 .chip[aria-pressed=true]{background:var(--cream);color:#2b1048}
 .search{flex:1;min-width:180px;max-width:340px;margin-left:auto;height:36px;border-radius:100px;border:1px solid var(--line);background:#ffffff0f;padding:0 16px;outline-offset:2px}
 .empty{color:var(--muted);padding:40px 0;text-align:center}
-.album-book{position:relative;width:min(100%,1120px);aspect-ratio:1671/941;margin:4px auto 0;filter:drop-shadow(0 18px 26px #000a);perspective:2200px;touch-action:pan-y}
+.album-book{position:relative;width:min(100%,1120px);aspect-ratio:1671/941;margin:4px auto 0;filter:drop-shadow(0 18px 26px #000a);perspective:2200px;touch-action:pan-y pinch-zoom}
 .album-book.closed{background:none}
 .album-spread-bg{position:absolute;inset:0;z-index:0;background-position:center;background-repeat:no-repeat;background-size:100% 100%;pointer-events:none}
 .album-pages{position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:1fr 1fr}
@@ -289,8 +290,8 @@ dialog::backdrop{background:#080410cc;backdrop-filter:blur(6px)}
  .row b{font-size:13px}
  .row small{font-size:11.5px}
  .toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
- .film-filters{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
- .film-filters .chip{width:100%;padding:6px 4px;font-size:clamp(10px,3.2vw,12px);white-space:nowrap}
+ .film-filters{grid-column:1/-1;gap:6px}
+ .film-filters .chip{flex:1 0 auto;width:auto;padding:6px 10px;font-size:clamp(10px,3.2vw,12px);white-space:nowrap}
  .chip{height:auto;min-height:38px;padding:6px 8px;font-size:12px;white-space:normal}
  .search{grid-column:1/-1;width:100%;max-width:none;min-width:0;height:40px;margin:0}
  .album-intro{gap:4px;margin-bottom:10px}
@@ -894,8 +895,8 @@ function renderPassport(){
  }
  const prev=btn('‹',()=>go(page-1),'nav prev',page===0?T('Zamknij paszport','Close passport'):T('Poprzednia strona','Previous page')),next=btn('›',()=>go(page+1),'nav next',page<0?T('Otwórz paszport','Open passport'):T('Następna strona','Next page'));
  prev.disabled=page<0;next.disabled=page>=D.entries.length-1;stage.append(prev,next);
- let st=null;stage.addEventListener('touchstart',e=>{st=[e.changedTouches[0].clientX,e.changedTouches[0].clientY]},{passive:true});
- stage.addEventListener('touchend',e=>{if(!st)return;const x=e.changedTouches[0].clientX-st[0],y=e.changedTouches[0].clientY-st[1];if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.5)go(page+(x<0?1:-1));st=null},{passive:true});
+ let st=null; stage.addEventListener('touchstart',e=>{st=e.touches.length===1?[e.changedTouches[0].clientX,e.changedTouches[0].clientY]:null},{passive:true});
+  stage.addEventListener('touchend',e=>{if(!st||(window.visualViewport&&visualViewport.scale>1.02)){st=null;return}const x=e.changedTouches[0].clientX-st[0],y=e.changedTouches[0].clientY-st[1];if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.5)go(page+(x<0?1:-1));st=null},{passive:true});
  main.append(stage);stageCache=stage;startDust(cv);
  }
  const under=el('div',null,'under'),dots=el('div',null,'dots');

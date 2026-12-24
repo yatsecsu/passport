@@ -157,6 +157,7 @@ main{max-width:1320px;margin:auto;padding:0 24px 36px}
 .search{flex:1;min-width:180px;max-width:340px;margin-left:auto;height:36px;border-radius:100px;border:1px solid var(--line);background:#ffffff0f;padding:0 16px;outline-offset:2px}
 .empty{color:var(--muted);padding:40px 0;text-align:center}
 .album-book{position:relative;width:min(100%,1120px);aspect-ratio:1671/941;margin:4px auto 0;filter:drop-shadow(0 18px 26px #000a);perspective:2200px;touch-action:pan-y pinch-zoom}
+.page-zoomed .stage,.page-zoomed .album-book{touch-action:auto}
 .album-book.closed{background:none}
 .album-spread-bg{position:absolute;inset:0;z-index:0;background-position:center;background-repeat:no-repeat;background-size:100% 100%;pointer-events:none}
 .album-pages{position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:1fr 1fr}
@@ -358,6 +359,8 @@ dialog::backdrop{background:#080410cc;backdrop-filter:blur(6px)}
 'use strict';
 const D=JSON.parse(document.getElementById('payload').textContent),pl=D.lang==='pl',T=(p,e)=>pl?p:e,$=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pageZoomed=()=>Boolean(window.visualViewport&&visualViewport.scale>1.02);
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>document.documentElement.classList.toggle('page-zoomed',pageZoomed()));
 const CHANNEL='https://www.youtube.com/@yatsecsu';
 let page=-1,busy=false,tab='passport',filter='todo',query='',persistent=true,albumSpread=0,albumOpen=true,albumBusy=false,passportAutoOpenTimer=null,passportAutoOpenFinished=false,passportOpening=false;
 const watchedKey='yatsecsu.passport.watched.v1'+(D.demo?'.demo':''),medalKey='yatsecsu.passport.medals.v1'+(D.demo?'.demo':'');
@@ -895,8 +898,8 @@ function renderPassport(){
  }
  const prev=btn('‹',()=>go(page-1),'nav prev',page===0?T('Zamknij paszport','Close passport'):T('Poprzednia strona','Previous page')),next=btn('›',()=>go(page+1),'nav next',page<0?T('Otwórz paszport','Open passport'):T('Następna strona','Next page'));
  prev.disabled=page<0;next.disabled=page>=D.entries.length-1;stage.append(prev,next);
- let st=null; stage.addEventListener('touchstart',e=>{st=e.touches.length===1?[e.changedTouches[0].clientX,e.changedTouches[0].clientY]:null},{passive:true});
-  stage.addEventListener('touchend',e=>{if(!st||(window.visualViewport&&visualViewport.scale>1.02)){st=null;return}const x=e.changedTouches[0].clientX-st[0],y=e.changedTouches[0].clientY-st[1];if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.5)go(page+(x<0?1:-1));st=null},{passive:true});
+ let st=null;stage.addEventListener('touchstart',e=>{st=e.touches.length===1&&!pageZoomed()?[e.changedTouches[0].clientX,e.changedTouches[0].clientY]:null},{passive:true});
+ stage.addEventListener('touchend',e=>{if(!st||pageZoomed()){st=null;return}const x=e.changedTouches[0].clientX-st[0],y=e.changedTouches[0].clientY-st[1];if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.5)go(page+(x<0?1:-1));st=null},{passive:true});
  main.append(stage);stageCache=stage;startDust(cv);
  }
  const under=el('div',null,'under'),dots=el('div',null,'dots');
@@ -1100,9 +1103,9 @@ function closeWatchedAlbum(entries){
 }
 function attachAlbumSwipe(book,entries){
  let start=null;
- book.addEventListener('touchstart',event=>{start=event.touches.length===1?[event.touches[0].clientX,event.touches[0].clientY]:null},{passive:true});
+ book.addEventListener('touchstart',event=>{ start=event.touches.length===1&&!pageZoomed()?[event.touches[0].clientX,event.touches[0].clientY]:null},{passive:true});
  book.addEventListener('touchend',event=>{
-  if(!start)return;
+   if(!start||pageZoomed()){start=null;return}
   const touch=event.changedTouches[0],x=touch.clientX-start[0],y=touch.clientY-start[1];start=null;
   if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.5){event.preventDefault();turnAlbum(x<0?1:-1,entries)}
  },{passive:false});
